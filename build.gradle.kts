@@ -19,7 +19,7 @@ dependencies {
 }
 kotlin { jvmToolchain(25); compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
 intellijPlatform {
-    pluginConfiguration { ideaVersion { sinceBuild = "262.10315.144"; untilBuild = "262.*" } }
+    pluginConfiguration { ideaVersion { sinceBuild = "262.10315.144"; untilBuild = "263.*" } }
     pluginVerification { ides {
         val sdk = providers.gradleProperty("idePath")
         if (sdk.isPresent) local(file(sdk.get()))
