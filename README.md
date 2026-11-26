@@ -28,7 +28,7 @@ Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, 
 
 Expansion works in declaration positions, including nested SCSS blocks. It preserves existing semicolons and supports undo. Comments, strings, selectors, property values, interpolation, and multiple carets are excluded. Built-in Emmet remains available.
 
-CrossBreeze is responsible for associating `.xcss` with CSS. CrossEmmet does not register or change that association; its expansion works when CrossBreeze or an existing user association provides CSS language support.
+CrossEmmet explicitly supports the `.xcss` extension, including files with a custom language or plain-text file type. It checks declaration positions directly when CSS language support is unavailable, without registering or changing WebStorm's file type associations.
 
 See the generated [abbreviation catalog](docs/abbreviations.md).
 

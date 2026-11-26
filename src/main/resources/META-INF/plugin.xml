@@ -7,10 +7,9 @@
     <depends>com.intellij.css</depends>
     <extensions defaultExtensionNs="com.intellij">
         <typedHandler implementation="dev.crossemmet.ide.CrossEmmetTypedHandler"/>
-        <completion.confidence language="CSS" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletionConfidence"/>
-        <completion.confidence language="SCSS" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletionConfidence"/>
-        <completion.contributor language="CSS" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletion"/>
-        <completion.contributor language="SCSS" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletion"/>
+        <!-- XCSS can use any language; the implementations filter by language or file extension. -->
+        <completion.confidence language="any" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletionConfidence"/>
+        <completion.contributor language="any" order="first" implementationClass="dev.crossemmet.ide.CrossEmmetCompletion"/>
     </extensions>
     <actions>
         <action id="CrossEmmet.Expand" class="dev.crossemmet.ide.ExpandAction" text="Expand CrossEmmet Abbreviation" description="Expand a CSS property abbreviation"/>

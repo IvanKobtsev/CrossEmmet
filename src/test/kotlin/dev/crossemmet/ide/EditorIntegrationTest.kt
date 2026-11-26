@@ -13,8 +13,9 @@ class EditorIntegrationTest : BasePlatformTestCase() {
     fun testAutomaticKeywordCompletion() = checkAutomaticCompletion("tac", "text-align: center")
     fun testAutomaticFlexCompletion() = checkAutomaticCompletion("df", "display: flex")
     fun testAutomaticJustifyCompletion() = checkAutomaticCompletion("jcc", "justify-content: center")
-    private fun checkAutomaticCompletion(abbreviation: String, declaration: String) {
-        myFixture.configureByText("test.css", "a { $abbreviation<caret>; }")
+    fun testXcssAutomaticCompletion() = checkAutomaticCompletion("w12", "width: 12px", "test.xcss")
+    private fun checkAutomaticCompletion(abbreviation: String, declaration: String, name: String = "test.css") {
+        myFixture.configureByText(name, "a { $abbreviation<caret>; }")
         val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
         val item = items?.firstOrNull { (it.`object` as? ExpansionCandidate)?.declaration == "$declaration;" }
         assertNotNull("Automatic completion should offer $abbreviation", item)
@@ -50,7 +51,39 @@ class EditorIntegrationTest : BasePlatformTestCase() {
     fun testXcssHasNoPluginAssociation() {
         val manager = FileTypeManager.getInstance()
         assertFalse(manager.getFileTypeByExtension("xcss").name == "CSS")
-        myFixture.configureByText("test.xcss", "a { mis8<caret>; }")
+        checkExpansion("test.xcss", "a { mis8<caret>; }", "a { margin-inline-start: 8px<caret>; }")
+        assertFalse(myFixture.file.language.id in setOf("CSS", "SCSS"))
+        assertFalse(manager.getFileTypeByExtension("xcss").name == "CSS")
+    }
+    fun testXcssNestedInsertion() = checkExpansion("test.xcss", ".a { .b { mi1.5rem<caret> } }", ".a { .b { margin-inline: 1.5rem<caret>; } }")
+    fun testXcssActionAndUndo() {
+        myFixture.configureByText("test.xcss", "a { pbs8<caret>; }")
+        myFixture.testAction(ExpandAction())
+        myFixture.checkResult("a { padding-block-start: 8px<caret>; }")
+        myFixture.performEditorAction(IdeActions.ACTION_UNDO)
+        myFixture.checkResult("a { pbs8<caret>; }")
+    }
+    fun testXcssCompletionConfidence() {
+        myFixture.configureByText("test.xcss", "a { w12<caret>; }")
+        assertEquals(com.intellij.util.ThreeState.NO, CrossEmmetCompletionConfidence().shouldSkipAutopopup(
+            myFixture.editor, myFixture.file.findElementAt(myFixture.caretOffset - 1)!!,
+            myFixture.file, myFixture.caretOffset
+        ))
+    }
+    fun testXcssExcludedContexts() {
+        listOf(
+            "/* { mi16<caret> */", "// { mi16<caret>", "a { color: mi16<caret>; }",
+            "mi16<caret> {}", "a { content: '{ mi16<caret>'; }", "a { .mi16<caret> {} }",
+            "a { #{mi16<caret>} }", "a { fn(; mi16<caret>); }", "a[title='{ mi16<caret>'] {}",
+            "a {} ; mi16<caret>", "a { mi16<caret>px; }"
+        ).forEach {
+            myFixture.configureByText("test.xcss", it)
+            assertNull(it, AbbreviationContext.find(myFixture.file, myFixture.caretOffset))
+        }
+    }
+    fun testUnrelatedPlainTextIsExcluded() {
+        myFixture.configureByText("test.txt", "a { mi16<caret>; }")
+        assertFalse(AbbreviationContext.supports(myFixture.file))
         assertNull(AbbreviationContext.find(myFixture.file, myFixture.caretOffset))
     }
     fun testExcludedContexts() {

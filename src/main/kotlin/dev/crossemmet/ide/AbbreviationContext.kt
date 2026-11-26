@@ -7,8 +7,13 @@ import com.intellij.psi.util.PsiTreeUtil
 
 data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
     companion object {
+        fun supports(file: PsiFile): Boolean = hasCssLanguage(file) ||
+            file.name.substringAfterLast('.', "").equals("xcss", ignoreCase = true)
+
+        private fun hasCssLanguage(file: PsiFile): Boolean = file.language.id in setOf("CSS", "SCSS")
+
         fun find(file: PsiFile, offset: Int): AbbreviationContext? {
-            if (file.language.id !in setOf("CSS", "SCSS")) return null
+            if (!supports(file)) return null
             val text = file.viewProvider.document?.charsSequence ?: return null
             if (offset <= 0 || offset > text.length) return null
             var start = offset
@@ -18,11 +23,14 @@ data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
             var previous = start - 1
             while (previous >= 0 && text[previous].isWhitespace()) previous--
             if (previous < 0 || text[previous] !in "{;}") return null
-            val leaf = file.findElementAt(start) ?: return null
-            if (PsiTreeUtil.getParentOfType(leaf, CssBlock::class.java, false) == null) return null
-            val declaration = PsiTreeUtil.getParentOfType(leaf, CssDeclaration::class.java, false)
-            if (declaration != null && ':' in declaration.text.take(start - declaration.textRange.startOffset)) return null
-            // CSS/SCSS lexical scan guards comments, strings, interpolation and nested selectors.
+            // XCSS may have a custom language or plain-text PSI. Only require CSS PSI for CSS/SCSS.
+            if (hasCssLanguage(file)) {
+                val leaf = file.findElementAt(start) ?: return null
+                if (PsiTreeUtil.getParentOfType(leaf, CssBlock::class.java, false) == null) return null
+                val declaration = PsiTreeUtil.getParentOfType(leaf, CssDeclaration::class.java, false)
+                if (declaration != null && ':' in declaration.text.take(start - declaration.textRange.startOffset)) return null
+            }
+            // Lexical guards also work when XCSS has no CSS syntax tree.
             if (!isDeclarationSlot(text, start, offset)) return null
             return AbbreviationContext(start, offset, text.subSequence(start, offset).toString())
         }
@@ -32,6 +40,9 @@ data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
             var comment = false
             var lineComment = false
             var interpolation = 0
+            var blocks = 0
+            var parentheses = 0
+            var brackets = 0
             var i = 0
             while (i < start) {
                 val c = text[i]
@@ -44,11 +55,21 @@ data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
                     c == '/' && next == '/' -> { lineComment = true; i++ }
                     c == '\'' || c == '"' -> quote = c
                     c == '#' && next == '{' -> { interpolation++; i++ }
+                    c == '{' && interpolation > 0 -> interpolation++
                     c == '}' && interpolation > 0 -> interpolation--
+                    interpolation > 0 -> Unit
+                    c == '\\' -> i++
+                    c == '(' -> parentheses++
+                    c == ')' -> parentheses--
+                    c == '[' -> brackets++
+                    c == ']' -> brackets--
+                    c == '{' && parentheses == 0 && brackets == 0 -> blocks++
+                    c == '}' && parentheses == 0 && brackets == 0 -> blocks--
                 }
                 i++
             }
-            if (comment || lineComment || quote != null || interpolation > 0) return false
+            if (comment || lineComment || quote != null || interpolation > 0 ||
+                blocks <= 0 || parentheses != 0 || brackets != 0) return false
             // Reject partial tokens and selectors that continue after the caret.
             var after = end
             while (after < text.length && text[after].isWhitespace()) after++
