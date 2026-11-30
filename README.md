@@ -47,6 +47,6 @@ Requires JDK 25 and JetBrains CSS support. The initial compatibility target is W
 ./gradlew.bat verifyPlugin '-PidePath=C:/Program Files/JetBrains/WebStorm 2026.2.2' --offline
 ```
 
-On macOS/Linux, use `sh ./gradlew`. Install `build/distributions/CrossEmmet-0.1.0.zip` using Settings → Plugins → gear → Install Plugin from Disk, then restart if requested. For development, run `./gradlew.bat runIde`.
+On macOS/Linux, use `sh ./gradlew`. Install `build/distributions/CrossEmmet-0.1.2.zip` using Settings → Plugins → gear → Install Plugin from Disk, then restart if requested. For development, run `./gradlew.bat runIde`.
 
 The bundled catalog is versioned in `PropertyCatalog`; update it and run `generateCatalog` to refresh the reference. The pure Kotlin engine has no IDE dependency. Editor fixture tests cover CSS/SCSS/XCSS insertion and completion; engine tests cover parsing, collisions, units, and catalog integrity.
