@@ -10,6 +10,7 @@ import com.intellij.openapi.application.ApplicationManager
 
 class EditorIntegrationTest : BasePlatformTestCase() {
     fun testAutomaticWidthCompletion() = checkAutomaticCompletion("w12", "width: 12px")
+    fun testAutomaticEmptyWidthCompletion() = checkAutomaticCompletion("w", "width: ")
     fun testAutomaticPercentageAliasCompletion() = checkAutomaticCompletion("w100p", "width: 100%")
     fun testAutomaticKeywordCompletion() = checkAutomaticCompletion("tac", "text-align: center")
     fun testAutomaticFlexCompletion() = checkAutomaticCompletion("df", "display: flex")
@@ -31,33 +32,37 @@ class EditorIntegrationTest : BasePlatformTestCase() {
         myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
         assertEquals("border-radius", (checkNotNull(myFixture.lookup.currentItem).`object` as ExpansionCandidate).property.name)
         myFixture.finishLookup('\n')
-        myFixture.checkResult(".a { .b { border-radius: 8px<caret>; } }")
+        myFixture.checkResult(".a { .b { border-radius: 8px;<caret> } }")
     }
     fun testAliasActionAndUndo() {
         myFixture.configureByText("test.css", "a { bdrs8<caret> }")
         myFixture.testAction(ExpandAction())
-        myFixture.checkResult("a { border-radius: 8px<caret>; }")
+        myFixture.checkResult("a { border-radius: 8px;<caret> }")
         myFixture.performEditorAction(IdeActions.ACTION_UNDO)
         myFixture.checkResult("a { bdrs8<caret> }")
     }
-    private fun checkAutomaticCompletion(abbreviation: String, declaration: String, name: String = "test.css") {
-        myFixture.configureByText(name, "a { $abbreviation<caret>; }")
+    private fun checkAutomaticCompletion(abbreviation: String, declaration: String, name: String = "test.css", suffix: String = ";") {
+        myFixture.configureByText(name, "a { $abbreviation<caret>$suffix }")
         val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
         val item = items?.firstOrNull { (it.`object` as? ExpansionCandidate)?.declaration == "$declaration;" }
         assertNotNull("Automatic completion should offer $abbreviation", item)
         assertEquals("Enter should accept the expected expansion", item, myFixture.lookup.currentItem)
         myFixture.finishLookup('\n')
-        myFixture.checkResult("a { $declaration<caret>; }")
+        val expanded = if (declaration.endsWith(": ")) "$declaration<caret>;" else "$declaration;<caret>"
+        myFixture.checkResult("a { $expanded }")
     }
-    fun testCssInsertion() = checkExpansion("test.css", "a { mi16<caret> }", "a { margin-inline: 16px<caret>; }")
-    fun testScssNestedInsertion() = checkExpansion("test.scss", ".a { .b { mis-8<caret>; } }", ".a { .b { margin-inline-start: -8px<caret>; } }")
+    fun testWidthCompletionWithoutSemicolon() = checkAutomaticCompletion("w", "width: ", suffix = "")
+    fun testPercentageCompletionWithoutSemicolon() = checkAutomaticCompletion("w100p", "width: 100%", suffix = "")
+    fun testKeywordCompletionWithoutSemicolon() = checkAutomaticCompletion("df", "display: flex", suffix = "")
+    fun testCssInsertion() = checkExpansion("test.css", "a { mi16<caret> }", "a { margin-inline: 16px;<caret> }")
+    fun testScssNestedInsertion() = checkExpansion("test.scss", ".a { .b { mis-8<caret>; } }", ".a { .b { margin-inline-start: -8px;<caret> } }")
     fun testXcssInsertionWithExternalCssAssociation() {
         val manager = FileTypeManager.getInstance()
         val original = manager.getFileTypeByExtension("xcss")
         val css = manager.getFileTypeByExtension("css")
         ApplicationManager.getApplication().runWriteAction { manager.associateExtension(css, "xcss") }
         try {
-            checkExpansion("test.xcss", "a { mi1.5rem<caret> }", "a { margin-inline: 1.5rem<caret>; }")
+            checkExpansion("test.xcss", "a { mi1.5rem<caret> }", "a { margin-inline: 1.5rem;<caret> }")
         } finally {
             ApplicationManager.getApplication().runWriteAction {
                 manager.removeAssociatedExtension(css, "xcss")
@@ -66,26 +71,30 @@ class EditorIntegrationTest : BasePlatformTestCase() {
         }
     }
     fun testEmptyValueCaret() = checkExpansion("test.css", "a { mis<caret> }", "a { margin-inline-start: <caret>; }")
-    fun testSpacedSemicolon() = checkExpansion("test.css", "a { mis8<caret> ; }", "a { margin-inline-start: 8px<caret> ; }")
+    fun testSpacedSemicolon() = checkExpansion("test.css", "a { mis8<caret> ; }", "a { margin-inline-start: 8px ;<caret> }")
+    fun testTabbedSemicolon() = checkExpansion("test.css", "a { mis8<caret> \t; }", "a { margin-inline-start: 8px \t;<caret> }")
+    fun testEmptyValueWithSpacedSemicolon() = checkExpansion("test.css", "a { mis<caret> \t; }", "a { margin-inline-start: <caret> \t; }")
+    fun testSemicolonOnNextLine() = checkExpansion("test.css", "a {\n  mis8<caret>\n;\n}", "a {\n  margin-inline-start: 8px;<caret>\n;\n}")
+    fun testEmptyValueWithSemicolonOnNextLine() = checkExpansion("test.css", "a {\n  mis<caret>\n;\n}", "a {\n  margin-inline-start: <caret>;\n;\n}")
     fun testActionAndUndo() {
         myFixture.configureByText("test.css", "a { pbs8<caret>; }")
         myFixture.testAction(ExpandAction())
-        myFixture.checkResult("a { padding-block-start: 8px<caret>; }")
+        myFixture.checkResult("a { padding-block-start: 8px;<caret> }")
         myFixture.performEditorAction(IdeActions.ACTION_UNDO)
         myFixture.checkResult("a { pbs8<caret>; }")
     }
     fun testXcssHasNoPluginAssociation() {
         val manager = FileTypeManager.getInstance()
         assertFalse(manager.getFileTypeByExtension("xcss").name == "CSS")
-        checkExpansion("test.xcss", "a { mis8<caret>; }", "a { margin-inline-start: 8px<caret>; }")
+        checkExpansion("test.xcss", "a { mis8<caret>; }", "a { margin-inline-start: 8px;<caret> }")
         assertFalse(myFixture.file.language.id in setOf("CSS", "SCSS"))
         assertFalse(manager.getFileTypeByExtension("xcss").name == "CSS")
     }
-    fun testXcssNestedInsertion() = checkExpansion("test.xcss", ".a { .b { mi1.5rem<caret> } }", ".a { .b { margin-inline: 1.5rem<caret>; } }")
+    fun testXcssNestedInsertion() = checkExpansion("test.xcss", ".a { .b { mi1.5rem<caret> } }", ".a { .b { margin-inline: 1.5rem;<caret> } }")
     fun testXcssActionAndUndo() {
         myFixture.configureByText("test.xcss", "a { pbs8<caret>; }")
         myFixture.testAction(ExpandAction())
-        myFixture.checkResult("a { padding-block-start: 8px<caret>; }")
+        myFixture.checkResult("a { padding-block-start: 8px;<caret> }")
         myFixture.performEditorAction(IdeActions.ACTION_UNDO)
         myFixture.checkResult("a { pbs8<caret>; }")
     }
@@ -126,7 +135,7 @@ class EditorIntegrationTest : BasePlatformTestCase() {
             myFixture.lookup.currentItem = item
             myFixture.finishLookup('\n')
         }
-        myFixture.checkResult("a { margin-inline-start: 8px<caret>; }")
+        myFixture.checkResult("a { margin-inline-start: 8px;<caret> }")
     }
     private fun checkExpansion(name: String, before: String, after: String) {
         myFixture.configureByText(name, before)

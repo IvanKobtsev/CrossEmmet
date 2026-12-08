@@ -22,7 +22,7 @@ object ExpansionEngine {
         KeywordCatalog.byAbbreviation[input]?.let { shortcut ->
             val property = PropertyCatalog.properties.single { it.name == shortcut.property }
             val declaration = "${shortcut.property}: ${shortcut.value};"
-            return listOf(ExpansionCandidate(property, declaration, declaration.length - 1))
+            return listOf(ExpansionCandidate(property, declaration, declaration.length))
         }
         val match = syntax.matchEntire(input) ?: return emptyList()
         val (alias, number, rawUnit) = match.destructured
@@ -39,7 +39,9 @@ object ExpansionEngine {
                 else -> property.defaultUnit
             }
             val prefix = "${property.name}: "
-            ExpansionCandidate(property, "$prefix$value;", prefix.length + value.length, property.name == aliasTarget)
+            val declaration = "$prefix$value;"
+            val caretOffset = if (value.isEmpty()) declaration.lastIndex else declaration.length
+            ExpansionCandidate(property, declaration, caretOffset, property.name == aliasTarget)
         }
     }
 

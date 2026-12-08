@@ -26,7 +26,7 @@ class ExpansionEngineTest {
         ).forEach { (alias, expected) ->
             val candidate = ExpansionEngine.expand(alias).first()
             assertEquals(expected, candidate.declaration, alias)
-            assertEquals(expected.lastIndex, candidate.caretOffset, alias)
+            assertEquals(expected.length, candidate.caretOffset, alias)
         }
         listOf("bgc123", "bgc#fff", "bd1", "bdrs1s", "fz1deg", "op1px", "ord1.5", "BGC").forEach {
             assertTrue(ExpansionEngine.expand(it).isEmpty(), it)
@@ -52,7 +52,7 @@ class ExpansionEngineTest {
         KeywordCatalog.shortcuts.forEach {
             val result = ExpansionEngine.expand(it.abbreviation).single()
             assertEquals("${it.property}: ${it.value};", result.declaration)
-            assertEquals(result.declaration.lastIndex, result.caretOffset)
+            assertEquals(result.declaration.length, result.caretOffset)
             assertTrue(ExpansionEngine.expand(it.abbreviation + ":").isEmpty())
         }
         assertEquals("animation-iteration-count: 2;", ExpansionEngine.expand("aic2").single().declaration)
@@ -100,6 +100,13 @@ class ExpansionEngineTest {
         assertEquals("margin-inline-start: ;", candidate.declaration)
         assertEquals(candidate.declaration.indexOf(';'), candidate.caretOffset)
         assertEquals(ExpansionEngine.expand("mi"), ExpansionEngine.expand("mi"))
+    }
+    @Test fun widthCaret() {
+        mapOf("w" to "width: ;", "w100p" to "width: 100%;", "w0" to "width: 0;").forEach { (input, expected) ->
+            val candidate = ExpansionEngine.expand(input).single { it.property.name == "width" }
+            assertEquals(expected, candidate.declaration, input)
+            assertEquals(if (input == "w") expected.lastIndex else expected.length, candidate.caretOffset, input)
+        }
     }
     @Test fun invalidInputs() {
         listOf("", "MI16", "mi1..2", "mi16wat", "mi16+p8", "c#fff", "mi(1)", "unknown", "mi--2").forEach {
