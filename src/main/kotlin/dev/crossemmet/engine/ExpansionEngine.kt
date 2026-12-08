@@ -25,7 +25,8 @@ object ExpansionEngine {
             return listOf(ExpansionCandidate(property, declaration, declaration.length - 1))
         }
         val match = syntax.matchEntire(input) ?: return emptyList()
-        val (alias, number, unit) = match.destructured
+        val (alias, number, rawUnit) = match.destructured
+        val unit = if (rawUnit == "p") "%" else rawUnit
         if (number.isEmpty() && unit.isNotEmpty()) return emptyList()
         val aliasTarget = PropertyAliasCatalog.aliases[alias]
         return PropertyCatalog.properties.filter { it.name == aliasTarget || it.abbreviation == alias }

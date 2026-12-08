@@ -10,6 +10,7 @@ import com.intellij.openapi.application.ApplicationManager
 
 class EditorIntegrationTest : BasePlatformTestCase() {
     fun testAutomaticWidthCompletion() = checkAutomaticCompletion("w12", "width: 12px")
+    fun testAutomaticPercentageAliasCompletion() = checkAutomaticCompletion("w100p", "width: 100%")
     fun testAutomaticKeywordCompletion() = checkAutomaticCompletion("tac", "text-align: center")
     fun testAutomaticFlexCompletion() = checkAutomaticCompletion("df", "display: flex")
     fun testAutomaticJustifyCompletion() = checkAutomaticCompletion("jcc", "justify-content: center")

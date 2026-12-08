@@ -79,6 +79,21 @@ class ExpansionEngineTest {
         assertTrue(ExpansionEngine.expand("o1px").isEmpty())
         assertTrue(ExpansionEngine.expand("d1").isEmpty())
     }
+    @Test fun percentageUnitAlias() {
+        mapOf("w100p" to "width: 100%;", "mi-1.5p" to "margin-inline: -1.5%;",
+            "bdrs.5p" to "border-radius: .5%;", "w0p" to "width: 0%;"
+        ).forEach { (input, expected) ->
+            val candidates = ExpansionEngine.expand(input)
+            assertTrue(candidates.any { it.declaration == expected }, input)
+            assertEquals(ExpansionEngine.expand(input.dropLast(1) + "%"), candidates, input)
+        }
+        listOf("o50p", "zi1p", "ad100p", "d1p").forEach {
+            assertTrue(ExpansionEngine.expand(it).isEmpty(), it)
+        }
+        assertFalse(ExpansionEngine.expand("r90p").any { it.property.name == "rotate" })
+        assertEquals("width: 100px;", declaration("w100px", "width"))
+        assertEquals("width: 100pt;", declaration("w100pt", "width"))
+    }
     @Test fun collisionsAndCaret() {
         assertTrue(ExpansionEngine.expand("mi").size > 1)
         val candidate = ExpansionEngine.expand("mis").single { it.property.name == "margin-inline-start" }

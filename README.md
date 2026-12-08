@@ -10,6 +10,7 @@ Type an abbreviation inside a declaration block: completion opens automatically 
 | --- | --- |
 | `mi16` | `margin-inline: 16px;` |
 | `w12` | `width: 12px;` |
+| `w100p` | `width: 100%;` |
 | `tac` | `text-align: center;` |
 | `df` | `display: flex;` |
 | `jcc` | `justify-content: center;` |
@@ -25,7 +26,7 @@ Type an abbreviation inside a declaration block: completion opens automatically 
 
 Property initials use the first letter of each hyphen-separated property word. Single-word properties use one letter. Common CSS aliases are also supported, including `bg`, `bgc`, `bd`, `bdrs`, `fz`, `pos`, and `fxg`. Aliases use the same numeric rules as initials (`bdrs8` → `border-radius: 8px;`). Collisions are intentional: completion lists all matches, and the action opens a chooser. Common alias targets appear first; for example, `op` offers `opacity` before `object-position`. Existing initials remain available: `bc` still offers `background-color` and `border-color`, and `mi` offers `margin-inline` and `max-inline-size`. This is a curated vocabulary, rather than full Emmet syntax.
 
-Numbers can be signed decimals. Lengths default to `px`, times to `ms`, and angles to `deg`. Unitless properties retain bare numbers; integer properties reject fractions. Explicit length units, percentages, time units, and angle units are accepted only for their corresponding categories. Unitless length zero stays `0`.
+Numbers can be signed decimals. Lengths default to `px`, times to `ms`, and angles to `deg`. Unitless properties retain bare numbers; integer properties reject fractions. Explicit length units, percentages, time units, and angle units are accepted only for their corresponding categories. Use `%` or its alias `p` for percentages (`w100p` → `width: 100%;`). Unitless length zero stays `0`.
 
 Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, `fdc`, `fww`, `posa`, `tac`, `oh`, `cp`, and more. The catalog covers layout, flex/grid alignment, typography, overflow, backgrounds, borders, interaction, and containment. Exact keyword shortcuts take precedence over property aliases and initials; numeric suffixes still work (`aic` → `align-items: center;`, `aic2` → `animation-iteration-count: 2;`). See the full generated catalog below. Complex values, colors, functions, chained declarations, and custom aliases are not abbreviated; expand the property alone and enter its value normally.
 
