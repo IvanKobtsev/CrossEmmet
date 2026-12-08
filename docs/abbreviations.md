@@ -1,10 +1,10 @@
 # CrossEmmet abbreviation catalog
 
-Generated from catalog version 1. Repeated abbreviations produce a chooser.
+Generated from catalog version 2. Repeated abbreviations produce a chooser.
 
 ## Property/value shortcuts
 
-Exact keyword shortcuts take precedence over property-only initials. Numeric suffixes still use the property catalog.
+Exact keyword shortcuts take precedence over property aliases and initials. Numeric suffixes still use the property catalog.
 
 | Shortcut | Declaration |
 | --- | --- |
@@ -208,6 +208,75 @@ Exact keyword shortcuts take precedence over property-only initials. Numeric suf
 | `wspl` | `white-space: pre-line;` |
 | `wspw` | `white-space: pre-wrap;` |
 
+## Common property aliases
+
+Aliases supplement property initials. Alias targets appear first when an abbreviation also matches initials. Numeric suffixes use the target property's numeric category and default unit.
+
+| Alias | Property |
+| --- | --- |
+| `bd` | `border` |
+| `bdb` | `border-bottom` |
+| `bdbc` | `border-bottom-color` |
+| `bdblrs` | `border-bottom-left-radius` |
+| `bdbrrs` | `border-bottom-right-radius` |
+| `bdbs` | `border-bottom-style` |
+| `bdbw` | `border-bottom-width` |
+| `bdc` | `border-color` |
+| `bdl` | `border-left` |
+| `bdlc` | `border-left-color` |
+| `bdls` | `border-left-style` |
+| `bdlw` | `border-left-width` |
+| `bdr` | `border-right` |
+| `bdrc` | `border-right-color` |
+| `bdrs` | `border-radius` |
+| `bdrst` | `border-right-style` |
+| `bdrw` | `border-right-width` |
+| `bds` | `border-style` |
+| `bdt` | `border-top` |
+| `bdtc` | `border-top-color` |
+| `bdtlrs` | `border-top-left-radius` |
+| `bdtrrs` | `border-top-right-radius` |
+| `bdts` | `border-top-style` |
+| `bdtw` | `border-top-width` |
+| `bdw` | `border-width` |
+| `bg` | `background` |
+| `bgc` | `background-color` |
+| `bgi` | `background-image` |
+| `bgp` | `background-position` |
+| `bgr` | `background-repeat` |
+| `bgsz` | `background-size` |
+| `bxsh` | `box-shadow` |
+| `bxsz` | `box-sizing` |
+| `cur` | `cursor` |
+| `fx` | `flex` |
+| `fxb` | `flex-basis` |
+| `fxd` | `flex-direction` |
+| `fxf` | `flex-flow` |
+| `fxg` | `flex-grow` |
+| `fxsh` | `flex-shrink` |
+| `fxw` | `flex-wrap` |
+| `fz` | `font-size` |
+| `lis` | `list-style` |
+| `lisi` | `list-style-image` |
+| `lisp` | `list-style-position` |
+| `list` | `list-style-type` |
+| `lts` | `letter-spacing` |
+| `mah` | `max-height` |
+| `maw` | `max-width` |
+| `mih` | `min-height` |
+| `miw` | `min-width` |
+| `ol` | `outline` |
+| `olc` | `outline-color` |
+| `olo` | `outline-offset` |
+| `ols` | `outline-style` |
+| `olw` | `outline-width` |
+| `op` | `opacity` |
+| `ord` | `order` |
+| `ovx` | `overflow-x` |
+| `ovy` | `overflow-y` |
+| `pos` | `position` |
+| `rsz` | `resize` |
+
 ## Property initials
 
 | Abbreviation | Property | Numeric category | Default unit |
@@ -251,8 +320,10 @@ Exact keyword shortcuts take precedence over property-only initials. Numeric suf
 | `bbs` | `border-block-style` | none | — |
 | `bbw` | `border-block-width` | length | px |
 | `bb` | `border-bottom` | none | — |
+| `bbc` | `border-bottom-color` | none | — |
 | `bblr` | `border-bottom-left-radius` | length | px |
 | `bbrr` | `border-bottom-right-radius` | length | px |
+| `bbs` | `border-bottom-style` | none | — |
 | `bbw` | `border-bottom-width` | length | px |
 | `bc` | `border-color` | none | — |
 | `beer` | `border-end-end-radius` | length | px |
@@ -270,16 +341,22 @@ Exact keyword shortcuts take precedence over property-only initials. Numeric suf
 | `bis` | `border-inline-style` | none | — |
 | `biw` | `border-inline-width` | length | px |
 | `bl` | `border-left` | none | — |
+| `blc` | `border-left-color` | none | — |
+| `bls` | `border-left-style` | none | — |
 | `blw` | `border-left-width` | length | px |
 | `br` | `border-radius` | length | px |
 | `br` | `border-right` | none | — |
+| `brc` | `border-right-color` | none | — |
+| `brs` | `border-right-style` | none | — |
 | `brw` | `border-right-width` | length | px |
 | `bser` | `border-start-end-radius` | length | px |
 | `bssr` | `border-start-start-radius` | length | px |
 | `bs` | `border-style` | none | — |
 | `bt` | `border-top` | none | — |
+| `btc` | `border-top-color` | none | — |
 | `btlr` | `border-top-left-radius` | length | px |
 | `btrr` | `border-top-right-radius` | length | px |
+| `bts` | `border-top-style` | none | — |
 | `btw` | `border-top-width` | length | px |
 | `bw` | `border-width` | length | px |
 | `b` | `bottom` | length | px |

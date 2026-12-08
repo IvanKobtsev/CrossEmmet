@@ -2,7 +2,7 @@ package dev.crossemmet.engine
 
 /** Versioned vocabulary. Collisions deliberately remain available as separate candidates. */
 object PropertyCatalog {
-    const val VERSION = 1
+    const val VERSION = 2
     val properties: List<PropertyDefinition> = buildList {
         fun group(kind: NumericKind, names: String) {
             names.split(Regex("\\s+")).filter(String::isNotBlank).forEach { add(PropertyDefinition(it, kind)) }
@@ -32,6 +32,8 @@ object PropertyCatalog {
             display position float clear box-sizing overflow overflow-x overflow-y overflow-inline overflow-block
             color background background-color background-image background-size background-position background-repeat
             border border-style border-color border-top border-right border-bottom border-left
+            border-top-color border-right-color border-bottom-color border-left-color
+            border-top-style border-right-style border-bottom-style border-left-style
             border-inline border-block border-inline-start border-inline-end border-block-start border-block-end
             border-inline-style border-block-style border-inline-color border-block-color
             border-inline-start-style border-inline-end-style border-block-start-style border-block-end-style

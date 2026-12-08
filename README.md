@@ -19,12 +19,15 @@ Type an abbreviation inside a declaration block: completion opens automatically 
 | `pbs0` | `padding-block-start: 0;` |
 | `fg1` | `flex-grow: 1;` |
 | `mis` | `margin-inline-start: ;` with the caret before `;` |
+| `bd` | `border: ;` with the caret before `;` |
+| `bgc` | `background-color: ;` with the caret before `;` |
+| `bdrs8` | `border-radius: 8px;` |
 
-Abbreviations use the first letter of each hyphen-separated property word. Single-word properties use one letter. Collisions are intentional: completion lists all matches, and the action opens a chooser. For example, `mi` offers `margin-inline` and `max-inline-size`. This vocabulary differs from Emmet.
+Property initials use the first letter of each hyphen-separated property word. Single-word properties use one letter. Common CSS aliases are also supported, including `bg`, `bgc`, `bd`, `bdrs`, `fz`, `pos`, and `fxg`. Aliases use the same numeric rules as initials (`bdrs8` → `border-radius: 8px;`). Collisions are intentional: completion lists all matches, and the action opens a chooser. Common alias targets appear first; for example, `op` offers `opacity` before `object-position`. Existing initials remain available: `bc` still offers `background-color` and `border-color`, and `mi` offers `margin-inline` and `max-inline-size`. This is a curated vocabulary, rather than full Emmet syntax.
 
 Numbers can be signed decimals. Lengths default to `px`, times to `ms`, and angles to `deg`. Unitless properties retain bare numbers; integer properties reject fractions. Explicit length units, percentages, time units, and angle units are accepted only for their corresponding categories. Unitless length zero stays `0`.
 
-Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, `fdc`, `fww`, `posa`, `tac`, `oh`, `cp`, and more. The catalog covers layout, flex/grid alignment, typography, overflow, backgrounds, borders, interaction, and containment. Exact keyword shortcuts take precedence over property-only initials; numeric suffixes still work (`aic` → `align-items: center;`, `aic2` → `animation-iteration-count: 2;`). See the full generated catalog below. Complex values, colors, functions, chained declarations, and custom aliases are not abbreviated; expand the property alone and enter its value normally.
+Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, `fdc`, `fww`, `posa`, `tac`, `oh`, `cp`, and more. The catalog covers layout, flex/grid alignment, typography, overflow, backgrounds, borders, interaction, and containment. Exact keyword shortcuts take precedence over property aliases and initials; numeric suffixes still work (`aic` → `align-items: center;`, `aic2` → `animation-iteration-count: 2;`). See the full generated catalog below. Complex values, colors, functions, chained declarations, and custom aliases are not abbreviated; expand the property alone and enter its value normally.
 
 Expansion works in declaration positions, including nested SCSS blocks. It preserves existing semicolons and supports undo. Comments, strings, selectors, property values, interpolation, and multiple carets are excluded. Built-in Emmet remains available.
 

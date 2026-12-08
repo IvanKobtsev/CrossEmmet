@@ -4,6 +4,47 @@ import org.junit.Test
 import kotlin.test.*
 
 class ExpansionEngineTest {
+    @Test fun commonPropertyAliases() {
+        PropertyAliasCatalog.aliases.forEach { (alias, property) ->
+            val candidates = ExpansionEngine.expand(alias)
+            val candidate = candidates.first()
+            assertEquals(property, candidate.property.name, alias)
+            assertEquals("$property: ;", candidate.declaration, alias)
+            assertEquals(candidate.declaration.indexOf(';'), candidate.caretOffset, alias)
+            assertTrue(candidate.isCommonAlias, alias)
+            assertEquals(candidates.size, candidates.map { it.property.name }.distinct().size, alias)
+        }
+        mapOf("bd" to "border", "bgc" to "background-color", "bdrs" to "border-radius",
+            "bdrst" to "border-right-style", "bdtlrs" to "border-top-left-radius",
+            "miw" to "min-width", "fz" to "font-size", "fxsh" to "flex-shrink"
+        ).forEach { (alias, property) -> assertEquals(property, ExpansionEngine.expand(alias).first().property.name) }
+    }
+    @Test fun commonAliasNumericValues() {
+        mapOf("bdrs8" to "border-radius: 8px;", "bdw0" to "border-width: 0;",
+            "fz1.5rem" to "font-size: 1.5rem;", "op.5" to "opacity: .5;", "ord2" to "order: 2;",
+            "miw-8" to "min-width: -8px;", "bdrs50%" to "border-radius: 50%;"
+        ).forEach { (alias, expected) ->
+            val candidate = ExpansionEngine.expand(alias).first()
+            assertEquals(expected, candidate.declaration, alias)
+            assertEquals(expected.lastIndex, candidate.caretOffset, alias)
+        }
+        listOf("bgc123", "bgc#fff", "bd1", "bdrs1s", "fz1deg", "op1px", "ord1.5", "BGC").forEach {
+            assertTrue(ExpansionEngine.expand(it).isEmpty(), it)
+        }
+    }
+    @Test fun aliasCollisionsAndLegacyInitials() {
+        val candidates = ExpansionEngine.expand("op")
+        assertEquals(listOf("opacity", "object-position"), candidates.map { it.property.name })
+        assertTrue(candidates.first().isCommonAlias)
+        assertFalse(candidates.last().isCommonAlias)
+        PropertyCatalog.properties.forEach { property ->
+            if (property.abbreviation !in KeywordCatalog.byAbbreviation) {
+                assertTrue(ExpansionEngine.expand(property.abbreviation).any { it.property == property }, property.name)
+            }
+        }
+        assertEquals("overflow: visible;", ExpansionEngine.expand("ov").single().declaration)
+        assertEquals("align-items: center;", ExpansionEngine.expand("aic").single().declaration)
+    }
     @Test fun keywordShortcuts() {
         mapOf("df" to "display: flex;", "jcc" to "justify-content: center;", "aic" to "align-items: center;", "fdc" to "flex-direction: column;", "posst" to "position: sticky;").forEach { (alias, expected) ->
             assertEquals(expected, ExpansionEngine.expand(alias).single().declaration)

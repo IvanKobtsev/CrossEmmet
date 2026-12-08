@@ -12,7 +12,7 @@ data class PropertyDefinition(val name: String, val kind: NumericKind) {
     }
 }
 
-data class ExpansionCandidate(val property: PropertyDefinition, val declaration: String, val caretOffset: Int)
+data class ExpansionCandidate(val property: PropertyDefinition, val declaration: String, val caretOffset: Int, val isCommonAlias: Boolean = false)
 
 object ExpansionEngine {
     private val syntax = Regex("^([a-z]+)([+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+))?([a-z%]*)$")
@@ -27,7 +27,10 @@ object ExpansionEngine {
         val match = syntax.matchEntire(input) ?: return emptyList()
         val (alias, number, unit) = match.destructured
         if (number.isEmpty() && unit.isNotEmpty()) return emptyList()
-        return PropertyCatalog.properties.filter { it.abbreviation == alias }.mapNotNull { property ->
+        val aliasTarget = PropertyAliasCatalog.aliases[alias]
+        return PropertyCatalog.properties.filter { it.name == aliasTarget || it.abbreviation == alias }
+            .sortedByDescending { it.name == aliasTarget }
+            .mapNotNull { property ->
             if (number.isNotEmpty() && !accepts(property.kind, number, unit)) return@mapNotNull null
             val value = if (number.isEmpty()) "" else number + when {
                 unit.isNotEmpty() -> unit
@@ -35,7 +38,7 @@ object ExpansionEngine {
                 else -> property.defaultUnit
             }
             val prefix = "${property.name}: "
-            ExpansionCandidate(property, "$prefix$value;", prefix.length + value.length)
+            ExpansionCandidate(property, "$prefix$value;", prefix.length + value.length, property.name == aliasTarget)
         }
     }
 

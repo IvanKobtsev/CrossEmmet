@@ -14,6 +14,31 @@ class EditorIntegrationTest : BasePlatformTestCase() {
     fun testAutomaticFlexCompletion() = checkAutomaticCompletion("df", "display: flex")
     fun testAutomaticJustifyCompletion() = checkAutomaticCompletion("jcc", "justify-content: center")
     fun testXcssAutomaticCompletion() = checkAutomaticCompletion("w12", "width: 12px", "test.xcss")
+    fun testBackgroundAliasCompletion() = checkAutomaticCompletion("bgc", "background-color: ")
+    fun testXcssBorderAliasCompletion() = checkAutomaticCompletion("bd", "border: ", "test.xcss")
+    fun testAliasCollisionCompletion() {
+        myFixture.configureByText("test.css", "a { op<caret>; }")
+        val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+        val candidates = items.orEmpty().mapNotNull { it.`object` as? ExpansionCandidate }
+        assertEquals(setOf("opacity", "object-position"), candidates.map { it.property.name }.toSet())
+        assertEquals("opacity", (checkNotNull(myFixture.lookup.currentItem).`object` as ExpansionCandidate).property.name)
+        myFixture.finishLookup('\n')
+        myFixture.checkResult("a { opacity: <caret>; }")
+    }
+    fun testScssNestedAliasCompletion() {
+        myFixture.configureByText("test.scss", ".a { .b { bdrs8<caret>; } }")
+        myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+        assertEquals("border-radius", (checkNotNull(myFixture.lookup.currentItem).`object` as ExpansionCandidate).property.name)
+        myFixture.finishLookup('\n')
+        myFixture.checkResult(".a { .b { border-radius: 8px<caret>; } }")
+    }
+    fun testAliasActionAndUndo() {
+        myFixture.configureByText("test.css", "a { bdrs8<caret> }")
+        myFixture.testAction(ExpandAction())
+        myFixture.checkResult("a { border-radius: 8px<caret>; }")
+        myFixture.performEditorAction(IdeActions.ACTION_UNDO)
+        myFixture.checkResult("a { bdrs8<caret> }")
+    }
     private fun checkAutomaticCompletion(abbreviation: String, declaration: String, name: String = "test.css") {
         myFixture.configureByText(name, "a { $abbreviation<caret>; }")
         val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)

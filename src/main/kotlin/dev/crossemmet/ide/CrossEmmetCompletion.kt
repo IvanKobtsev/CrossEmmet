@@ -24,7 +24,11 @@ class CrossEmmetCompletion : CompletionContributor() {
                         .withInsertHandler { insertion, _ ->
                             insertion.setAddCompletionChar(false)
                             ExpansionInsertion.insert(insertion.editor, insertion.startOffset, insertion.tailOffset, candidate)
-                        }), if (candidate.property.name == "width" || candidate.property.name == "height") 110.0 else 100.0))
+                        }), when {
+                            candidate.isCommonAlias -> 120.0
+                            candidate.property.name == "width" || candidate.property.name == "height" -> 110.0
+                            else -> 100.0
+                        }))
                 }
                 if (candidates.isNotEmpty()) result.stopHere()
             }
