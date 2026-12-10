@@ -18,6 +18,42 @@ class EditorIntegrationTest : BasePlatformTestCase() {
     fun testXcssAutomaticCompletion() = checkAutomaticCompletion("w12", "width: 12px", "test.xcss")
     fun testBackgroundAliasCompletion() = checkAutomaticCompletion("bgc", "background-color: ")
     fun testXcssBorderAliasCompletion() = checkAutomaticCompletion("bd", "border: ", "test.xcss")
+    fun testCompletionBeforeExistingProperties() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            val prefix = if (name.endsWith("scss")) ".outer {\n" else ""
+            val suffix = if (name.endsWith("scss")) "\n}" else ""
+            myFixture.configureByText(name, "$prefix.myBox {\n  mi16<caret>\n  width: 20px;\n  font-size: 12px;\n}$suffix")
+            val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+            val item = items.orEmpty().firstOrNull {
+                (it.`object` as? ExpansionCandidate)?.declaration == "margin-inline: 16px;"
+            }
+            assertNotNull("Completion before existing properties in $name", item)
+            myFixture.lookup.currentItem = item
+            myFixture.finishLookup('\n')
+            myFixture.checkResult("$prefix.myBox {\n  margin-inline: 16px;<caret>\n  width: 20px;\n  font-size: 12px;\n}$suffix")
+        }
+    }
+    fun testExpansionBeforeExistingProperties() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            checkExpansion(name,
+                ".myBox {\n  mi16<caret>\n  width: 20px;\n  font-size: 12px;\n}",
+                ".myBox {\n  margin-inline: 16px;<caret>\n  width: 20px;\n  font-size: 12px;\n}")
+        }
+    }
+    fun testFollowingSelectorsAndPartialTokensAreExcluded() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            listOf(
+                "a { mi16<caret>px; }",
+                "a { mi16<caret> width: 20px; }",
+                "a { mi16<caret>\n:hover { width: 20px; } }",
+                "a { mi16<caret>\n[title=';'] { width: 20px; } }",
+                "a { mi16<caret>\n/* ; */ .child { width: 20px; } }"
+            ).forEach { text ->
+                myFixture.configureByText(name, text)
+                assertNull("$name: $text", AbbreviationContext.find(myFixture.file, myFixture.caretOffset))
+            }
+        }
+    }
     fun testAliasCollisionCompletion() {
         myFixture.configureByText("test.css", "a { op<caret>; }")
         val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
