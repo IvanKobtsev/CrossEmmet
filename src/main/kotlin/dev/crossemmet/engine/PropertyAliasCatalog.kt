@@ -19,6 +19,8 @@ object PropertyAliasCatalog {
             ol=outline olc=outline-color ols=outline-style olw=outline-width olo=outline-offset
             bxsh=box-shadow bxsz=box-sizing
             miw=min-width maw=max-width mih=min-height mah=max-height pos=position
+            isz=inline-size bsz=block-size miisz=min-inline-size maisz=max-inline-size
+            mibsz=min-block-size mabsz=max-block-size
             fz=font-size lts=letter-spacing lis=list-style lisi=list-style-image
             lisp=list-style-position list=list-style-type
             fx=flex fxb=flex-basis fxd=flex-direction fxf=flex-flow fxg=flex-grow

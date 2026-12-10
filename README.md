@@ -11,6 +11,12 @@ Type an abbreviation inside a declaration block: completion opens automatically 
 | `mi16` | `margin-inline: 16px;` |
 | `w12` | `width: 12px;` |
 | `w100p` | `width: 100%;` |
+| `hf`, `hfc` | `height: fit-content;` |
+| `wf`, `wfc` | `width: fit-content;` |
+| `wmic` | `width: min-content;` |
+| `wmac` | `width: max-content;` |
+| `miiszfc` | `min-inline-size: fit-content;` |
+| `ma` | `margin: auto;` |
 | `tac` | `text-align: center;` |
 | `df` | `display: flex;` |
 | `jcc` | `justify-content: center;` |
@@ -28,7 +34,9 @@ Property initials use the first letter of each hyphen-separated property word. S
 
 Numbers can be signed decimals. Lengths default to `px`, times to `ms`, and angles to `deg`. Unitless properties retain bare numbers; integer properties reject fractions. Explicit length units, percentages, time units, and angle units are accepted only for their corresponding categories. Use `%` or its alias `p` for percentages (`w100p` → `width: 100%;`). Unitless length zero stays `0`.
 
-Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, `fdc`, `fww`, `posa`, `tac`, `oh`, `cp`, and more. The catalog covers layout, flex/grid alignment, typography, overflow, backgrounds, borders, interaction, and containment. Exact keyword shortcuts take precedence over property aliases and initials; numeric suffixes still work (`aic` → `align-items: center;`, `aic2` → `animation-iteration-count: 2;`). See the full generated catalog below. Complex values, colors, functions, chained declarations, and custom aliases are not abbreviated; expand the property alone and enter its value normally.
+Common property/value shortcuts use no colon: `df`, `dg`, `jcc`, `jcsb`, `aic`, `fdc`, `fww`, `posa`, `tac`, `oh`, `cp`, and more. The catalog covers sizing, spacing, layout, flex/grid alignment, typography, overflow, backgrounds, borders, scrolling, animation, interaction, and containment. Sizing uses `f` or `fc` for `fit-content`, `mic` for `min-content`, and `mac` for `max-content`, including min/max dimensions and flex-basis. Logical sizing aliases are `isz`, `bsz`, `miisz`, `maisz`, `mibsz`, and `mabsz` for inline/block size and their min/max variants; they also accept numbers (`isz16` → `inline-size: 16px;`).
+
+New keyword shortcuts combine property initials or common property aliases with curated keyword suffixes. A keyword's first letter is also accepted when unambiguous. Suffixes distinguish values such as `nm` (normal), `nw` (nowrap), `tk` (thick), `bt` (both), `bl` (baseline), `sm` (smaller), and `lg` (larger). Existing shortcuts retain their meanings; new combinations that clash with bare properties or other declarations are omitted. Use `wmic` or `wmac` for min/max-content; `wm` retains its existing `writing-mode` meaning. Exact keyword shortcuts take precedence over property aliases and initials; numeric suffixes still work (`aic` → `align-items: center;`, `aic2` → `animation-iteration-count: 2;`). See the full generated catalog below. Complex values, colors, functions, chained declarations, and custom aliases are not abbreviated; expand the property alone and enter its value normally.
 
 Expansion works in declaration positions, including nested SCSS blocks. When an expansion includes a value, the caret lands immediately after the semicolon on the same line (`w100p` → `width: 100%;`). For an empty value, it stays before the semicolon (`w` → `width: ;`). It preserves existing semicolons on the current line and supports undo. Comments, strings, selectors, property values, interpolation, and multiple carets are excluded. Built-in Emmet remains available.
 
@@ -51,6 +59,6 @@ Requires JDK 25 and JetBrains CSS support. The initial compatibility target is W
 ./gradlew.bat verifyPlugin '-PidePath=C:/Program Files/JetBrains/WebStorm 2026.2.2' --offline
 ```
 
-On macOS/Linux, use `sh ./gradlew`. Install `build/distributions/CrossEmmet-0.2.1.zip` using Settings → Plugins → gear → Install Plugin from Disk, then restart if requested. For development, run `./gradlew.bat runIde`.
+On macOS/Linux, use `sh ./gradlew`. Install `build/distributions/CrossEmmet-0.3.0.zip` using Settings → Plugins → gear → Install Plugin from Disk, then restart if requested. For development, run `./gradlew.bat runIde`.
 
 The bundled catalog is versioned in `PropertyCatalog`; update it and run `generateCatalog` to refresh the reference. The pure Kotlin engine has no IDE dependency. Editor fixture tests cover CSS/SCSS/XCSS insertion and completion; engine tests cover parsing, collisions, units, and catalog integrity.

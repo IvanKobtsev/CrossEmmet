@@ -10,6 +10,7 @@ fun main(args: Array<String>) {
         appendLine("\nGenerated from catalog version ${PropertyCatalog.VERSION}. Repeated abbreviations produce a chooser.\n")
         appendLine("## Property/value shortcuts\n")
         appendLine("Exact keyword shortcuts take precedence over property aliases and initials. Numeric suffixes still use the property catalog.\n")
+        appendLine("Sizing suffixes: `f`/`fc` = fit-content, `mic` = min-content, `mac` = max-content. Other curated suffixes include `nm` = normal, `nw` = nowrap, `tk` = thick, `bt` = both, `bl` = baseline, `sm` = smaller, and `lg` = larger. Keyword first letters are also offered where unambiguous. Existing shortcuts retain their meanings; new combinations that collide with bare properties or different declarations are omitted.\n")
         appendLine("| Shortcut | Declaration |")
         appendLine("| --- | --- |")
         KeywordCatalog.shortcuts.forEach { appendLine("| `${it.abbreviation}` | `${it.property}: ${it.value};` |") }

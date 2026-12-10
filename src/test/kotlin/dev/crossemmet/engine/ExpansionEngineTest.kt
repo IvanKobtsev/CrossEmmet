@@ -4,6 +4,84 @@ import org.junit.Test
 import kotlin.test.*
 
 class ExpansionEngineTest {
+    @Test fun sizingKeywords() {
+        mapOf(
+            "hf" to "height: fit-content;", "hfc" to "height: fit-content;",
+            "wf" to "width: fit-content;", "wfc" to "width: fit-content;",
+            "wa" to "width: auto;", "wmic" to "width: min-content;", "wmac" to "width: max-content;",
+            "miwfc" to "min-width: fit-content;", "mawfc" to "max-width: fit-content;",
+            "miha" to "min-height: auto;", "mahn" to "max-height: none;",
+            "iszfc" to "inline-size: fit-content;", "bszf" to "block-size: fit-content;",
+            "miiszmic" to "min-inline-size: min-content;", "maiszmac" to "max-inline-size: max-content;",
+            "mibsza" to "min-block-size: auto;", "mabszn" to "max-block-size: none;",
+            "fbfc" to "flex-basis: fit-content;", "fxbc" to "flex-basis: content;"
+        ).forEach { (input, expected) ->
+            val candidate = ExpansionEngine.expand(input).single()
+            assertEquals(expected, candidate.declaration, input)
+            assertEquals(expected.length, candidate.caretOffset, input)
+        }
+        assertEquals("writing-mode: ;", ExpansionEngine.expand("wm").single().declaration)
+        assertEquals("hyphens: manual;", ExpansionEngine.expand("hm").single().declaration)
+        listOf("mwfc", "misfc", "hf10", "hfc10", "wfc10px").forEach {
+            assertTrue(ExpansionEngine.expand(it).isEmpty(), it)
+        }
+    }
+    @Test fun broaderKeywordGroups() {
+        mapOf(
+            "ma" to "margin: auto;", "mia" to "margin-inline: auto;",
+            "iiea" to "inset-inline-end: auto;", "la" to "left: auto;",
+            "spla" to "scroll-padding-left: auto;", "gn" to "gap: normal;",
+            "rgnm" to "row-gap: normal;", "zia" to "z-index: auto;",
+            "cwa" to "column-width: auto;", "cca" to "column-count: auto;", "ara" to "aspect-ratio: auto;",
+            "fzxxs" to "font-size: xx-small;", "fzxxxl" to "font-size: xxx-large;",
+            "fzsm" to "font-size: smaller;", "fzlg" to "font-size: larger;",
+            "lhn" to "line-height: normal;", "ltsnm" to "letter-spacing: normal;",
+            "wsnm" to "word-spacing: normal;", "vatt" to "vertical-align: text-top;",
+            "hn" to "hyphens: none;", "wmvr" to "writing-mode: vertical-rl;",
+            "twmnw" to "text-wrap-mode: nowrap;", "twsp" to "text-wrap-style: pretty;",
+            "bdtsdt" to "border-top-style: dotted;", "biswtk" to "border-inline-start-width: thick;",
+            "olsdb" to "outline-style: double;", "olwm" to "outline-width: medium;",
+            "oia" to "overflow-inline: auto;", "obh" to "overflow-block: hidden;",
+            "psbl" to "place-self: baseline;", "obic" to "overscroll-behavior-inline: contain;",
+            "ssac" to "scroll-snap-align: center;", "adar" to "animation-direction: alternate-reverse;",
+            "afmbt" to "animation-fill-mode: both;", "apsp" to "animation-play-state: paused;",
+            "atfeio" to "animation-timing-function: ease-in-out;",
+            "ttfss" to "transition-timing-function: step-start;", "aici" to "animation-iteration-count: infinite;"
+        ).forEach { (input, expected) ->
+            val candidate = assertNotNull(ExpansionEngine.expand(input).singleOrNull(), input)
+            assertEquals(expected, candidate.declaration, input)
+        }
+    }
+    @Test fun generatedKeywordsRespectCompatibilityAndValidity() {
+        mapOf(
+            "bdsd" to "border-style: dashed;", "bdsdt" to "border-style: dotted;",
+            "fwnm" to "font-weight: normal;", "isa" to "isolation: auto;",
+            "aic" to "align-items: center;", "wsn" to "white-space: normal;",
+            "sbs" to "scroll-behavior: smooth;"
+        ).forEach { (input, expected) -> assertEquals(expected, ExpansionEngine.expand(input).single().declaration, input) }
+        val entries = KeywordCatalog.shortcuts
+        assertEquals(entries.sortedBy { it.abbreviation }, entries)
+        assertEquals(entries.size, entries.map { it.abbreviation }.distinct().size)
+        assertFalse(entries.any { it.property == "width" && it.value == "none" })
+        assertFalse(entries.any { it.property.startsWith("max-") && it.value == "auto" })
+        assertFalse(entries.any { (it.property == "padding" || it.property.startsWith("padding-")) && it.value == "auto" })
+        assertFalse(entries.any { it.property == "outline-style" && it.value == "hidden" })
+        assertTrue(ExpansionEngine.expand("ha").isEmpty(), "height auto and hyphens auto are ambiguous")
+        assertEquals("inline-size: 12px;", declaration("isz12", "inline-size"))
+        assertEquals("max-block-size: 50%;", declaration("mabsz50p", "max-block-size"))
+    }
+    @Test fun generatedCollisionsAreResolvedAsABatch() {
+        val existing = listOf(KeywordShortcut("hf", "height", "fit-content"))
+        val generated = listOf(
+            KeywordShortcut("hf", "height", "auto"),
+            KeywordShortcut("new", "width", "auto"), KeywordShortcut("new", "height", "auto"),
+            KeywordShortcut("h", "height", "auto"), KeywordShortcut("bd", "border", "none"),
+            KeywordShortcut("hfc", "height", "fit-content"), KeywordShortcut("hfc", "height", "fit-content")
+        )
+        val expected = listOf(existing.single(), KeywordShortcut("hfc", "height", "fit-content"))
+        assertEquals(expected, KeywordCatalog.mergeShortcuts(existing, generated))
+        assertEquals(expected, KeywordCatalog.mergeShortcuts(existing.reversed(), generated.reversed()))
+    }
     @Test fun commonPropertyAliases() {
         PropertyAliasCatalog.aliases.forEach { (alias, property) ->
             val candidates = ExpansionEngine.expand(alias)

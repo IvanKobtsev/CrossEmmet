@@ -9,6 +9,34 @@ import com.intellij.openapi.fileTypes.FileTypeManager
 import com.intellij.openapi.application.ApplicationManager
 
 class EditorIntegrationTest : BasePlatformTestCase() {
+    fun testSizingKeywordCompletion() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            listOf("hf", "hfc", "wf", "wfc").forEach { abbreviation ->
+                val property = if (abbreviation.startsWith("h")) "height" else "width"
+                checkAutomaticCompletion(abbreviation, "$property: fit-content", name)
+                checkAutomaticCompletion(abbreviation, "$property: fit-content", name, suffix = "")
+            }
+        }
+    }
+    fun testNestedLogicalSizingCompletion() {
+        myFixture.configureByText("test.scss", ".a { .b { miiszfc<caret>; } }")
+        myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+        assertEquals("min-inline-size: fit-content;",
+            (checkNotNull(myFixture.lookup.currentItem).`object` as ExpansionCandidate).declaration)
+        myFixture.finishLookup('\n')
+        myFixture.checkResult(".a { .b { min-inline-size: fit-content;<caret> } }")
+    }
+    fun testSizingKeywordActionAndUndo() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            val before = if (name.endsWith("scss")) ".a { .b { hfc<caret>; } }" else "a { hfc<caret>; }"
+            val after = before.replace("hfc<caret>;", "height: fit-content;<caret>")
+            myFixture.configureByText(name, before)
+            myFixture.testAction(ExpandAction())
+            myFixture.checkResult(after)
+            myFixture.performEditorAction(IdeActions.ACTION_UNDO)
+            myFixture.checkResult(before)
+        }
+    }
     fun testAutomaticWidthCompletion() = checkAutomaticCompletion("w12", "width: 12px")
     fun testAutomaticEmptyWidthCompletion() = checkAutomaticCompletion("w", "width: ")
     fun testAutomaticPercentageAliasCompletion() = checkAutomaticCompletion("w100p", "width: 100%")
