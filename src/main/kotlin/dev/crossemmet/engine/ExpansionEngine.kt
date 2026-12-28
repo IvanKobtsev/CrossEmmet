@@ -26,23 +26,29 @@ object ExpansionEngine {
         }
         val match = syntax.matchEntire(input) ?: return emptyList()
         val (alias, number, rawUnit) = match.destructured
-        val unit = if (rawUnit == "p") "%" else rawUnit
-        if (number.isEmpty() && unit.isNotEmpty()) return emptyList()
+        if (number.isEmpty() && rawUnit.isNotEmpty()) return emptyList()
         val aliasTarget = PropertyAliasCatalog.aliases[alias]
         return PropertyCatalog.properties.filter { it.name == aliasTarget || it.abbreviation == alias }
             .sortedByDescending { it.name == aliasTarget }
             .mapNotNull { property ->
-            if (number.isNotEmpty() && !accepts(property.kind, number, unit)) return@mapNotNull null
-            val value = if (number.isEmpty()) "" else number + when {
-                unit.isNotEmpty() -> unit
-                number.toBigDecimal().signum() == 0 && property.kind == NumericKind.LENGTH -> ""
-                else -> property.defaultUnit
+                expandProperty(property, number, rawUnit, property.name == aliasTarget)
             }
-            val prefix = "${property.name}: "
-            val declaration = "$prefix$value;"
-            val caretOffset = if (value.isEmpty()) declaration.lastIndex else declaration.length
-            ExpansionCandidate(property, declaration, caretOffset, property.name == aliasTarget)
+    }
+
+    internal fun expandProperty(
+        property: PropertyDefinition, number: String, rawUnit: String, isCommonAlias: Boolean = false
+    ): ExpansionCandidate? {
+        val unit = if (rawUnit == "p") "%" else rawUnit
+        if (number.isNotEmpty() && !accepts(property.kind, number, unit)) return null
+        val value = if (number.isEmpty()) "" else number + when {
+            unit.isNotEmpty() -> unit
+            number.toBigDecimal().signum() == 0 && property.kind == NumericKind.LENGTH -> ""
+            else -> property.defaultUnit
         }
+        val prefix = "${property.name}: "
+        val declaration = "$prefix$value;"
+        val caretOffset = if (value.isEmpty()) declaration.lastIndex else declaration.length
+        return ExpansionCandidate(property, declaration, caretOffset, isCommonAlias)
     }
 
     private fun accepts(kind: NumericKind, number: String, unit: String): Boolean = when (kind) {

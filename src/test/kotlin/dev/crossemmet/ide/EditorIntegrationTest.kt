@@ -9,6 +9,43 @@ import com.intellij.openapi.fileTypes.FileTypeManager
 import com.intellij.openapi.application.ApplicationManager
 
 class EditorIntegrationTest : BasePlatformTestCase() {
+    fun testFuzzyCompletionAcrossSupportedFiles() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            checkFuzzyCompletion("widht100p", "width: 100%;", name)
+            checkFuzzyCompletion("hfit", "height: fit-content;", name)
+            checkFuzzyCompletion("widht", "width: ;", name)
+        }
+    }
+    fun testFuzzyCompletionUndo() {
+        checkFuzzyCompletion("hcf", "height: fit-content;", "test.css")
+        myFixture.performEditorAction(IdeActions.ACTION_UNDO)
+        myFixture.checkResult("a { hcf<caret>; }")
+    }
+    fun testFuzzyCompletionExcludedContexts() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            listOf("/* a { widht<caret> } */", "a { color: widht<caret>; }", "widht<caret> {}",
+                "a { content: 'widht<caret>'; }").forEach { text ->
+                myFixture.configureByText(name, text)
+                val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+                assertFalse(items.orEmpty().any { it.`object` is ExpansionCandidate })
+                if (myFixture.lookup != null) myFixture.performEditorAction(IdeActions.ACTION_EDITOR_ESCAPE)
+            }
+        }
+    }
+    private fun checkFuzzyCompletion(input: String, declaration: String, name: String) {
+        myFixture.configureByText(name, "a { $input<caret>; }")
+        val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+        val item = items.orEmpty().firstOrNull { (it.`object` as? ExpansionCandidate)?.declaration == declaration }
+        assertNotNull("Fuzzy completion for $input in $name", item)
+        val presentation = com.intellij.codeInsight.lookup.LookupElementPresentation()
+        item!!.renderElement(presentation)
+        assertEquals("CrossEmmet · fuzzy", presentation.typeText)
+        myFixture.lookup.currentItem = item
+        myFixture.finishLookup('\n')
+        val expected = if (declaration.endsWith(": ;")) declaration.dropLast(1) + "<caret>;"
+            else "$declaration<caret>"
+        myFixture.checkResult("a { $expected }")
+    }
     fun testSizingKeywordCompletion() {
         listOf("test.css", "test.scss", "test.xcss").forEach { name ->
             listOf("hf", "hfc", "wf", "wfc").forEach { abbreviation ->
@@ -68,14 +105,34 @@ class EditorIntegrationTest : BasePlatformTestCase() {
                 ".myBox {\n  margin-inline: 16px;<caret>\n  width: 20px;\n  font-size: 12px;\n}")
         }
     }
-    fun testFollowingSelectorsAndPartialTokensAreExcluded() {
+    fun testCompletionBeforeNestedRules() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            listOf("&:hover", ".child", ":hover", "[title=';']", "/* ; */ .child", "\n  &:focus").forEach { selector ->
+                checkAutomaticCompletion("w12", "width: 12px", name, "\n  $selector { color: red; }\n")
+            }
+        }
+    }
+    fun testActionBeforeNestedRules() {
+        val suffix = "\n  &:hover { color: red; }\n}"
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            myFixture.configureByText(name, "a {\n  pbs8<caret>$suffix")
+            myFixture.testAction(ExpandAction())
+            myFixture.checkResult("a {\n  padding-block-start: 8px;<caret>$suffix")
+        }
+    }
+    fun testFuzzyCompletionBeforeNestedRules() {
+        listOf("test.css", "test.scss", "test.xcss").forEach { name ->
+            checkAutomaticCompletion("widht100p", "width: 100%", name, "\n  .child { color: red; }\n")
+        }
+    }
+    fun testSelectorContinuationsAndPartialTokensAreExcluded() {
         listOf("test.css", "test.scss", "test.xcss").forEach { name ->
             listOf(
                 "a { mi16<caret>px; }",
                 "a { mi16<caret> width: 20px; }",
-                "a { mi16<caret>\n:hover { width: 20px; } }",
-                "a { mi16<caret>\n[title=';'] { width: 20px; } }",
-                "a { mi16<caret>\n/* ; */ .child { width: 20px; } }"
+                "a { mi16<caret>:hover { width: 20px; } }",
+                "a { mi16<caret> .child { width: 20px; } }",
+                "a { mi16<caret>\n  { width: 20px; } }"
             ).forEach { text ->
                 myFixture.configureByText(name, text)
                 assertNull("$name: $text", AbbreviationContext.find(myFixture.file, myFixture.caretOffset))
@@ -113,7 +170,8 @@ class EditorIntegrationTest : BasePlatformTestCase() {
         assertEquals("Enter should accept the expected expansion", item, myFixture.lookup.currentItem)
         myFixture.finishLookup('\n')
         val expanded = if (declaration.endsWith(": ")) "$declaration<caret>;" else "$declaration;<caret>"
-        myFixture.checkResult("a { $expanded }")
+        val remaining = suffix.removePrefix(";")
+        myFixture.checkResult("a { $expanded$remaining }")
     }
     fun testWidthCompletionWithoutSemicolon() = checkAutomaticCompletion("w", "width: ", suffix = "")
     fun testPercentageCompletionWithoutSemicolon() = checkAutomaticCompletion("w100p", "width: 100%", suffix = "")

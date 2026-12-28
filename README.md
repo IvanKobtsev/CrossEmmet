@@ -40,6 +40,8 @@ New keyword shortcuts combine property initials or common property aliases with 
 
 Expansion works in declaration positions, including nested SCSS blocks. When an expansion includes a value, the caret lands immediately after the semicolon on the same line (`w100p` → `width: 100%;`). For an empty value, it stays before the semicolon (`w` → `width: ;`). It preserves existing semicolons on the current line and supports undo. Comments, strings, selectors, property values, interpolation, and multiple carets are excluded. Built-in Emmet remains available.
 
+When exact expansion has no matches, completion falls back to fuzzy search over abbreviations and property/value names. For example, `widht` offers `width: ;`, `widht100p` offers `width: 100%;`, and `hfit` offers `height: fit-content;`. The popup marks these as **CrossEmmet · fuzzy**. Search accepts prefixes, ordered subsequences, and one typo or adjacent transposition after the first letter. It uses a cached catalog index, requires at least three letters, skips inputs longer than 48 characters, and returns at most eight results. Numeric values and units retain the usual validation. The explicit expansion action uses exact matches.
+
 CrossEmmet explicitly supports the `.xcss` extension, including files with a custom language or plain-text file type. It checks declaration positions directly when CSS language support is unavailable, without registering or changing WebStorm's file type associations.
 
 See the generated [abbreviation catalog](docs/abbreviations.md).

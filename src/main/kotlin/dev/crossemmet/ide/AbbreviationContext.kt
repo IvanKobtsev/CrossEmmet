@@ -78,41 +78,8 @@ data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
                 after++
             }
             if (after == text.length || text[after] in ";}") return true
-            // A standalone abbreviation can precede another declaration on the next line.
-            // Still reject multiline selectors by checking whether the next statement opens a block.
-            return lineBreak && precedesDeclaration(text, after)
-        }
-
-        private fun precedesDeclaration(text: CharSequence, start: Int): Boolean {
-            var quote: Char? = null
-            var comment = false
-            var lineComment = false
-            var parentheses = 0
-            var brackets = 0
-            var i = start
-            while (i < text.length) {
-                val c = text[i]
-                val next = text.getOrNull(i + 1)
-                when {
-                    lineComment -> if (c == '\n') lineComment = false
-                    comment -> if (c == '*' && next == '/') { comment = false; i++ }
-                    quote != null -> if (c == '\\') i++ else if (c == quote) quote = null
-                    c == '/' && next == '*' -> { comment = true; i++ }
-                    c == '/' && next == '/' -> { lineComment = true; i++ }
-                    c == '\'' || c == '"' -> quote = c
-                    c == '\\' -> i++
-                    c == '(' -> parentheses++
-                    c == ')' -> parentheses--
-                    c == '[' -> brackets++
-                    c == ']' -> brackets--
-                    parentheses == 0 && brackets == 0 -> when (c) {
-                        '{' -> return false
-                        ';', '}' -> return true
-                    }
-                }
-                i++
-            }
-            return false
+            // A new line can start a nested rule. A bare brace still belongs to the current selector.
+            return lineBreak && text[after] != '{'
         }
     }
 }
