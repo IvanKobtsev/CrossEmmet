@@ -16,7 +16,6 @@ data class ExpansionCandidate(val property: PropertyDefinition, val declaration:
 
 object ExpansionEngine {
     private val syntax = Regex("^([a-z]+)([+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+))?([a-z%]*)$")
-    private val lengths = setOf("px", "rem", "em", "ex", "ch", "cap", "ic", "lh", "rlh", "vw", "vh", "vi", "vb", "vmin", "vmax", "svw", "svh", "svi", "svb", "svmin", "svmax", "lvw", "lvh", "lvi", "lvb", "lvmin", "lvmax", "dvw", "dvh", "dvi", "dvb", "dvmin", "dvmax", "cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax", "cm", "mm", "q", "in", "pt", "pc", "%")
 
     fun expand(input: String): List<ExpansionCandidate> {
         KeywordCatalog.byAbbreviation[input]?.let { shortcut ->
@@ -52,11 +51,11 @@ object ExpansionEngine {
     }
 
     private fun accepts(kind: NumericKind, number: String, unit: String): Boolean = when (kind) {
-        NumericKind.LENGTH -> unit.isEmpty() || unit in lengths
+        NumericKind.LENGTH -> unit.isEmpty() || unit == "%" || unit in CssUnitCatalog.lengths
         NumericKind.NUMBER -> unit.isEmpty()
         NumericKind.INTEGER -> unit.isEmpty() && number.toBigDecimal().stripTrailingZeros().scale() <= 0
-        NumericKind.TIME -> unit.isEmpty() || unit in setOf("s", "ms")
-        NumericKind.ANGLE -> unit.isEmpty() || unit in setOf("deg", "rad", "grad", "turn")
+        NumericKind.TIME -> unit.isEmpty() || unit in CssUnitCatalog.times
+        NumericKind.ANGLE -> unit.isEmpty() || unit in CssUnitCatalog.angles
         NumericKind.NONE -> false
     }
 }

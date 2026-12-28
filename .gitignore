@@ -1,4 +1,5 @@
 .gradle/
+tools/css-vocabulary/node_modules/
 .kotlin/
 .intellijPlatform/
 build/

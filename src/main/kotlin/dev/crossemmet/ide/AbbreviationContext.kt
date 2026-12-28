@@ -35,7 +35,7 @@ data class AbbreviationContext(val start: Int, val end: Int, val text: String) {
             return AbbreviationContext(start, offset, text.subSequence(start, offset).toString())
         }
 
-        private fun isDeclarationSlot(text: CharSequence, start: Int, end: Int): Boolean {
+        internal fun isDeclarationSlot(text: CharSequence, start: Int, end: Int): Boolean {
             var quote: Char? = null
             var comment = false
             var lineComment = false

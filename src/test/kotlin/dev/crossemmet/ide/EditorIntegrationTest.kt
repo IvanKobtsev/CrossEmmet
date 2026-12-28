@@ -9,6 +9,48 @@ import com.intellij.openapi.fileTypes.FileTypeManager
 import com.intellij.openapi.application.ApplicationManager
 
 class EditorIntegrationTest : BasePlatformTestCase() {
+    fun testValueContexts() {
+        for (name in listOf("test.css", "test.scss", "test.xcss")) {
+            myFixture.configureByText(name, "a { field-sizing: co<caret>; }")
+            assertEquals(name, ValueCompletionContext("field-sizing", "co"),
+                ValueCompletionContext.find(myFixture.file, myFixture.caretOffset))
+            for (text in listOf("a { color: 're<caret>'; }", "a { width: calc(1r<caret>); }",
+                "a { --width: 1r<caret>; }", "a { display: block fl<caret>; }", "a { /* display: fl<caret> */ }",
+                "a { display: fl<caret>ex; }", "a { display:fl<caret> {} }")) {
+                myFixture.configureByText(name, text)
+                assertNull("$name $text", ValueCompletionContext.find(myFixture.file, myFixture.caretOffset))
+            }
+        }
+    }
+
+    fun testValueInsertion() {
+        fun check(input: String, choice: String, expected: String) {
+            myFixture.configureByText("test.xcss", "a { $input<caret> ; }")
+            val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+            val item = items.orEmpty().single { it.lookupString == choice }
+            myFixture.lookup.currentItem = item
+            myFixture.finishLookup('\n')
+            myFixture.checkResult("a { $expected ; }")
+            myFixture.performEditorAction(IdeActions.ACTION_UNDO)
+            myFixture.checkResult("a { $input<caret> ; }")
+        }
+        check("display: fl", "flex", "display: flex<caret>")
+        check("width: 12r", "rem", "width: 12rem<caret>")
+        check("background-image: lin", "linear-gradient()", "background-image: linear-gradient(<caret>)")
+    }
+
+    fun testNativeValues() {
+        myFixture.configureByText("test.css", "a { display: fl<caret>; }")
+        val items = myFixture.complete(com.intellij.codeInsight.completion.CompletionType.BASIC, 0)
+        assertEquals(1, items.orEmpty().count { it.lookupString == "flex" })
+    }
+
+    fun testWebRefFuzzyCompletion() {
+        for (name in listOf("test.css", "test.scss", "test.xcss")) {
+            checkFuzzyCompletion("fieldsizingco", "field-sizing: content;", name)
+        }
+    }
+
     fun testFuzzyCompletionAcrossSupportedFiles() {
         listOf("test.css", "test.scss", "test.xcss").forEach { name ->
             checkFuzzyCompletion("widht100p", "width: 100%;", name)

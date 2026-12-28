@@ -1,0 +1,13 @@
+{
+  "name": "cross-emmet-css-vocabulary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.js",
+    "check": "node --test && node generate.js --check"
+  },
+  "dependencies": {
+    "@webref/css": "8.8.4",
+    "css-tree": "3.2.1"
+  }
+}

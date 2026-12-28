@@ -62,7 +62,10 @@ object CompletionSuggestions {
                 if (best.size > LIMIT) best.removeAt(LIMIT)
             }
         }
-        return best.map { it.candidate }
+        val curated = best.map { it.candidate }
+        if (number.isNotEmpty() || curated.size == LIMIT) return curated
+        return (curated.asSequence() + ValueCompletionEngine.declarations(query))
+            .distinctBy { it.declaration }.take(LIMIT).toList()
     }
 
     private fun score(query: String, key: String): Int {

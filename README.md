@@ -46,6 +46,26 @@ CrossEmmet explicitly supports the `.xcss` extension, including files with a cus
 
 See the generated [abbreviation catalog](docs/abbreviations.md).
 
+## CSS value completion
+
+Type the first value of a declaration in CSS, SCSS, or XCSS. CrossEmmet supplements IDE suggestions with keywords, functions, and explicit units from the bundled vocabulary. For example, try `display: fl`, `background-image: lin`, or `width: 12r`. Accepting a function places the caret between its parentheses. Numeric values keep their typed magnitude and receive no automatic unit.
+
+Properties without shortcuts work too. Try `field-sizing: co` or type `fieldsizingco` in an empty declaration slot for a fuzzy whole-declaration suggestion. These additional matches use the full property name and a value prefix. Existing exact shortcuts and the Expand action stay curated.
+
+The vocabulary tracks specifications, including features that browsers may not implement yet. Suggestions cover possible first tokens only. Subsequent arguments, compound value validation, custom property definitions, and browser support checks are outside this catalog.
+
+## Updating the WebRef vocabulary
+
+The plugin reads a checked-in resource offline. Only maintainers updating the data need Node.js 24. From `tools/css-vocabulary`, run the following commands.
+
+```sh
+npm ci --ignore-scripts
+npm run generate
+npm run check
+```
+
+For upgrades, pin [@webref/css](https://github.com/w3c/webref/tree/main/packages/css) and a compatible [css-tree](https://github.com/csstree/csstree) version with `npm install --save-exact`. Review the coverage report for unresolved references and prose-only types. Commit the lockfile, generated `css-vocabulary.json`, and `WebRefShortcuts.kt` together. The latter contains only explicitly approved keyword groups so exact expansion works independently of the JSON resource. Run the Gradle tests to compare shortcuts against [the reference](docs/abbreviations.md). WebRef's [MIT license](src/main/resources/META-INF/webref-LICENSE.txt) is bundled with the plugin.
+
 ## Build and install
 
 GitHub Actions builds and verifies the plugin on every push and pull request, and can also be run manually. Download the `crossemmet-plugin` artifact from a successful CI run; plugin artifacts are retained for 30 days. Failed runs upload test and verifier diagnostics for 14 days.

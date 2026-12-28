@@ -9,6 +9,19 @@ permissions:
   contents: read
 
 jobs:
+  vocabulary:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tools/css-vocabulary
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+
   plugin:
     runs-on: ubuntu-24.04
     steps:

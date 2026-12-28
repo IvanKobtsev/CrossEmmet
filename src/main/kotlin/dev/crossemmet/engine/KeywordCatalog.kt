@@ -104,10 +104,7 @@ object KeywordCatalog {
         listOf("z-index", "column-width", "column-count", "aspect-ratio").forEach { group(it, "auto") }
         group("font-size", "xx-small x-small small medium large x-large xx-large xxx-large smaller larger")
         group("vertical-align", "baseline sub super top text-top middle bottom text-bottom")
-        group("hyphens", "none manual auto")
-        group("writing-mode", "horizontal-tb vertical-rl vertical-lr")
-        group("text-wrap-mode", "wrap nowrap")
-        group("text-wrap-style", "auto balance pretty stable")
+        webRefShortcutGroups.forEach { (name, keywords) -> group(name, keywords) }
         PropertyCatalog.properties.filter { it.name.startsWith("border-") && it.name.endsWith("-style") }
             .forEach { group(it.name, "none hidden dotted dashed solid double groove ridge inset outset") }
         group("outline-style", "none dotted dashed solid double groove ridge inset outset")
@@ -119,9 +116,6 @@ object KeywordCatalog {
         PropertyCatalog.properties.filter { it.name == "overscroll-behavior" || it.name.startsWith("overscroll-behavior-") }
             .forEach { group(it.name, "auto contain none") }
         group("scroll-snap-align", "none start end center")
-        group("animation-direction", "normal reverse alternate alternate-reverse")
-        group("animation-fill-mode", "none forwards backwards both")
-        group("animation-play-state", "running paused")
         listOf("animation-timing-function", "transition-timing-function")
             .forEach { group(it, "ease linear ease-in ease-out ease-in-out step-start step-end") }
         group("animation-iteration-count", "infinite")
